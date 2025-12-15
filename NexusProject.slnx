@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="NexusProject.Api/NexusProject.Api.csproj" />
+  <Project Path="NexusProject.Logic/NexusProject.Logic.csproj" />
+  <Project Path="NexusProject.Repo/NexusProject.Repo.csproj" Id="f689dd25-391e-465a-a0ad-f5fede5b5125" />
+</Solution>
