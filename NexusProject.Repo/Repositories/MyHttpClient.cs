@@ -9,23 +9,57 @@ public class MyHttpClient : IMyHttpClient
 {
     private readonly HttpClient _httpClient;
 
-    public MyHttpClient()
+    public MyHttpClient(HttpClient httpClient)
     {
-        _httpClient = new HttpClient();
+        _httpClient = httpClient;
     }
 
-
-    public async Task<CurrencyNbp?> GetCurrencyDataAsync()
+    public async Task<CurrencyNbp?> GetCurrencyDataFromTableCAsync(string currencyCode)
     {
-        var url = $"https://api.nbp.pl/api/exchangerates/rates/c/gbp/last/10/?format=json";
+        var relativeUrl = $"c/{currencyCode}/today/?format=json";
+        var request = new HttpRequestMessage(HttpMethod.Get, relativeUrl);
 
         try
         {
-            var result = await _httpClient.GetFromJsonAsync<CurrencyNbp?>(url);
+            var response = await _httpClient.SendAsync(request);
+
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content.ReadFromJsonAsync<CurrencyNbp?>();
             return result;
         }
         catch (HttpRequestException e)
         {
+            if (e.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                throw new NotFoundException($"Currency with code {currencyCode} not found");
+            }
+            // Handle HTTP errors (e.g., 404, 500)
+            Console.WriteLine($"Error calling API: {e.Message}");
+            throw new GlobalException($"Error calling API: {e.Message}");
+        }
+    }
+
+    public async Task<CurrencyNbp?> GetCurrencyDataFromTableCAsync(string currencyCode, DateOnly startDate, DateOnly endDate)
+    {
+        var relativeUrl = $"c/{currencyCode}/{startDate:yyyy-MM-dd}/{endDate:yyyy-MM-dd}/?format=json";
+        var request = new HttpRequestMessage(HttpMethod.Get, relativeUrl);
+
+        try
+        {
+            var response = await _httpClient.SendAsync(request);
+
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content.ReadFromJsonAsync<CurrencyNbp?>();
+            return result;
+        }
+        catch (HttpRequestException e)
+        {
+            if (e.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                throw new NotFoundException($"Currency with code {currencyCode} not found");
+            }
             // Handle HTTP errors (e.g., 404, 500)
             Console.WriteLine($"Error calling API: {e.Message}");
             throw new GlobalException($"Error calling API: {e.Message}");

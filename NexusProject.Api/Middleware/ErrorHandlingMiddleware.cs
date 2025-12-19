@@ -26,6 +26,11 @@ public class ErrorHandlingMiddleware
             context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
             await WriteError(context, ex.Message);
         }
+        catch (NotFoundException ex)
+        {
+            context.Response.StatusCode = (int)HttpStatusCode.NotFound;
+            await WriteError(context, ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unexpected error occurred");

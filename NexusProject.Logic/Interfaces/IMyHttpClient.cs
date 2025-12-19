@@ -4,5 +4,6 @@ namespace NexusProject.Logic.Interfaces;
 
 public interface IMyHttpClient
 {
-    public Task<CurrencyNbp?> GetCurrencyDataAsync();
+    public Task<CurrencyNbp?> GetCurrencyDataFromTableCAsync(string currencyCode);
+    public Task<CurrencyNbp?> GetCurrencyDataFromTableCAsync(string currencyCode, DateOnly startDate, DateOnly endDate);
 }

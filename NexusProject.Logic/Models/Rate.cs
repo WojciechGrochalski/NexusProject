@@ -3,7 +3,7 @@
 public class Rate
 {
     public DateTime EffectiveDate { get; set; }
-    public double Bid { get; set; }
-    public double Ask { get; set; }
-    public double Mid { get; set; }
+    public decimal Bid { get; set; }
+    public decimal Ask { get; set; }
+    public decimal Mid { get; set; }
 }
