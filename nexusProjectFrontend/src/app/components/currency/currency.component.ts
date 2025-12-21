@@ -67,7 +67,7 @@ export class CurrencyComponent implements OnInit {
       tap(() => {
         this.toastService.show('Kursy walut zostały pomyślnie pobrane.', 'success');
       }),
-      catchError((e) => {
+      catchError(() => {
         this.toastService.show('Nie znaleziono kursów walut dla podanej daty.', 'error');
 
         return of(null);

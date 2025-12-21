@@ -2,11 +2,12 @@ FROM node:20-slim AS builder
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+
+COPY nexusProjectFrontend/package.json nexusProjectFrontend/package-lock.json ./
 
 RUN npm ci --silent --no-audit
 
-COPY . .
+COPY ./nexusProjectFrontend/ .
 
 RUN npm run build -- --configuration production
 
