@@ -17,7 +17,10 @@ FROM nginx:alpine AS final
 
 RUN rm -rf /usr/share/nginx/html/*
 
-COPY --from=builder /app/dist/twoj-projekt-angulara /usr/share/nginx/html
+COPY --from=builder /app/dist/nexusProjectFrontend/browser /usr/share/nginx/html
+
+RUN chown -R nginx:nginx /usr/share/nginx/html \
+    && chmod -R 755 /usr/share/nginx/html
 
 EXPOSE 80
 

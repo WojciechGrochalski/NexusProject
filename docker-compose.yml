@@ -21,7 +21,7 @@ services:
       dockerfile: nexusProjectFrontend/Dockerfile
     container_name: frontend
     ports:
-      - "80:80"
+      - "4200:80"
     networks:
       - app-network
 
