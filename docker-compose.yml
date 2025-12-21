@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  backend:
+    build: 
+      context: .
+      dockerfile: NexusProject.Api/Dockerfile
+    container_name: backend
+    depends_on:
+      - frontend 
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    ports:
+      - "5000:8080"
+    networks:
+      - app-network
+
+  frontend:
+    build: 
+      context: .
+      dockerfile: nexusProjectFrontend/Dockerfile
+    container_name: frontend
+    ports:
+      - "80:80"
+    networks:
+      - app-network
+
+
+networks:
+  app-network:
+    driver: bridge

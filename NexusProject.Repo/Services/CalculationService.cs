@@ -25,7 +25,7 @@ public class CalculationService : ICalculationService
                       }
                  )],
                 MaxAskValue = Math.Round(sourceCurrency.Rates.Max(r => r.Ask), 4),
-                MinAskAvlue = Math.Round(sourceCurrency.Rates.Min(r => r.Ask), 4),
+                MinAskValue = Math.Round(sourceCurrency.Rates.Min(r => r.Ask), 4),
             };
 
             return calculateData;
@@ -49,7 +49,7 @@ public class CalculationService : ICalculationService
                     CrossRate = CalculateCrossRate(rate.Ask, 1m)
                 }).ToList(),
                 MaxAskValue = sourceCurrency is null ? Math.Round(1 / targetCurrency!.Rates.Max(r => r.Ask), 4) : Math.Round(sourceCurrency.Rates.Max(r => r.Ask), 4),
-                MinAskAvlue = sourceCurrency is null ? Math.Round(1 / targetCurrency!.Rates.Min(r => r.Ask), 4) : Math.Round(sourceCurrency.Rates.Min(r => r.Ask), 4),
+                MinAskValue = sourceCurrency is null ? Math.Round(1 / targetCurrency!.Rates.Min(r => r.Ask), 4) : Math.Round(sourceCurrency.Rates.Min(r => r.Ask), 4),
             };
 
             return calculateData;

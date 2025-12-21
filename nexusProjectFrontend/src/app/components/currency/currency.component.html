@@ -1,0 +1,194 @@
+<div class="parent-wrapper">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <form
+        id="currencyForm"
+        #currencyForm="ngForm"
+        class="row g-3"
+        (ngSubmit)="getCalculatedCurrency()"
+      >
+        @if (configuration$ | async; as configuration) {
+        <div class="col-lg-8 col-xl-6 mx-auto">
+          <div class="card shadow-lg border-0">
+            <div class="card-header bg-primary text-white text-center py-3">
+              <h4 class="mb-0">Kalkulator Historycznych Kursów Walut</h4>
+            </div>
+
+            <div class="card-body p-4">
+              <div class="col-12">
+                <label for="apiSelect" class="form-label fw-bold">Wybór API</label>
+                <select
+                  id="apiSelect"
+                  class="form-select"
+                  [(ngModel)]="selectedApi"
+                  required
+                  name="apiSelect"
+                >
+                  @for (api of configuration.apis ; track api.url) {
+                  <option [ngValue]="api">
+                    {{ api.name }}
+                  </option>
+                  } @empty {
+                  <option disabled>Brak dostępnych API</option>
+                  }
+                </select>
+              </div>
+
+              <hr class="mt-4 mb-3" />
+
+              <div class="col-md-6">
+                <label for="sourceCurrency" class="form-label fw-bold"
+                  >Waluta Źródłowa <span class="text-danger">*</span></label
+                >
+                <select
+                  id="sourceCurrency"
+                  class="form-select"
+                  required
+                  [(ngModel)]="currencyACode"
+                  #currencyACodeControl="ngModel"
+                  name="currencyACode"
+                >
+                  @for (value of selectedApi.supportedCurrencies; track value.code) {
+                  <option [value]="value.code" [disabled]="value.code === currencyBCode">
+                    {{ value.currency }}
+                  </option>
+                  } @empty {
+                  <option disabled>Brak dostępnych walut</option>
+                  }
+                </select>
+                @if(currencyACodeControl.invalid && (currencyACodeControl.dirty ||
+                currencyACodeControl.touched)) {
+                <div class="invalid-feedback d-block">Proszę wybrać walutę źródłową.</div>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="targetCurrency" class="form-label fw-bold"
+                  >Waluta Docelowa <span class="text-danger">*</span></label
+                >
+                <select
+                  id="targetCurrency"
+                  class="form-select"
+                  required
+                  [(ngModel)]="currencyBCode"
+                  #currencyBCodeControl="ngModel"
+                  name="currencyBCode"
+                >
+                  @for (value of selectedApi.supportedCurrencies; track value.code) {
+                  <option [value]="value.code" [disabled]="value.code === currencyACode">
+                    {{ value.currency }}
+                  </option>
+                  } @empty {
+                  <option disabled>Brak dostępnych walut</option>
+                  }
+                </select>
+                @if(currencyBCodeControl.invalid && (currencyBCodeControl.dirty ||
+                currencyBCodeControl.touched)) {
+                <div class="invalid-feedback d-block">Proszę wybrać walutę docelową.</div>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="dateFrom" class="form-label fw-bold"
+                  >Data Od <i class="bi bi-calendar-date"></i
+                ></label>
+                <input
+                  type="date"
+                  id="dateFrom"
+                  class="form-control"
+                  [(ngModel)]="startDate"
+                  name="startDate"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label for="dateTo" class="form-label fw-bold"
+                  >Data Do <i class="bi bi-calendar-date"></i
+                ></label>
+                <input
+                  type="date"
+                  id="dateTo"
+                  class="form-control"
+                  [(ngModel)]="endDate"
+                  name="endDate"
+                />
+              </div>
+              <div class="col-12 text-center pt-3">
+                <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm">
+                  Przelicz
+                </button>
+              </div>
+            </div>
+
+            <div class="card-footer bg-light text-muted text-center py-3" id="resultArea">
+              Wybierz waluty i daty, aby rozpocząć obliczenia.
+            </div>
+          </div>
+
+          <div>
+            @if ( calculatedCurrency$ | async ; as calculatedCurrency) {
+            <h4 class="mt-4 mb-3">Statystyki Kursu Waluty</h4>
+
+            <div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
+              <div class="col">
+                <div class="card bg-light text-secondary shadow-sm h-100">
+                  <div class="card-body">
+                    <h6 class="card-title text-uppercase fw-bold">Wartość Minimalna</h6>
+                    <p class="card-text fs-4 fw-bolder">
+                      {{ calculatedCurrency.minAskValue | number : '1.4-4' }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="card bg-info text-white shadow-sm h-100">
+                  <div class="card-body">
+                    <h6 class="card-title text-uppercase fw-bold">Wartość Średnia</h6>
+                    <p class="card-text fs-4 fw-bolder">
+                      {{ calculatedCurrency.avgAskValue | number : '1.4-4' }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="card bg-light text-secondary shadow-sm h-100">
+                  <div class="card-body">
+                    <h6 class="card-title text-uppercase fw-bold">Wartość Maksymalna</h6>
+                    <p class="card-text fs-4 fw-bolder">
+                      {{ calculatedCurrency.maxAskValue | number : '1.4-4' }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <table class="table table-striped mt-4">
+              <thead class="table-dark">
+                <tr>
+                  <th>Data</th>
+                  <th>Kurs Waluty</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (record of calculatedCurrency.table ; track record.effectiveDate) {
+                <tr>
+                  <td>
+                    {{ record.effectiveDate | date : getDateFormat(configuration.dateFormat) }}
+                  </td>
+                  <td>
+                    1 {{ record.codeA }} - {{ record.crossRate | number : '1.4-4' }}
+                    {{ record.codeB }}
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+            }
+          </div>
+        </div>
+        }
+      </form>
+    </div>
+  </div>
+</div>
