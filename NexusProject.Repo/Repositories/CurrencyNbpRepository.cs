@@ -20,14 +20,25 @@ public class CurrencyNbpRepository : RepositoryBase<CurrencyNbp>, ICurrencyNbpRe
            .ToListAsync();
     }
 
-    public async Task<CurrencyNbp?> GetByCodeAndDateRangeAsync(string code, DateTime startDate, DateTime endDate)
+    public async Task<CurrencyNbp?> GetIfExsitsByCodeAndDateRangeAsync(string code, DateTime startDate, DateTime endDate)
     {
-        return await _dbSet
-           .Where(c => c.Code == code)
-            .Include(c => c.Rates
-            .Where(rate =>
-                rate.EffectiveDate.Date >= startDate.Date &&
-                rate.EffectiveDate.Date <= endDate.Date))
-        .FirstOrDefaultAsync();
+
+        bool exists = await _dbSet
+            .Where(c => c.Code == code)
+            .AnyAsync(c => c.Rates.Any(r =>
+                r.EffectiveDate.Date <= startDate.Date) &&
+                c.Rates.Any(r => r.EffectiveDate.Date >= endDate.Date));
+
+        if (exists)
+        {
+            return await _dbSet
+                  .Where(c => c.Code == code)
+                   .Include(c => c.Rates
+                   .Where(rate =>
+                       rate.EffectiveDate.Date >= startDate.Date &&
+                       rate.EffectiveDate.Date <= endDate.Date))
+               .FirstOrDefaultAsync();
+        }
+        return null;
     }
 }

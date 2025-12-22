@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace NexusProject.Repo.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialMigration : Migration
+    public partial class NewMigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -29,13 +29,13 @@ namespace NexusProject.Repo.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    CurrencyNbpId = table.Column<Guid>(type: "uuid", nullable: false),
                     EffectiveDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Bid = table.Column<decimal>(type: "numeric", nullable: false),
                     Ask = table.Column<decimal>(type: "numeric", nullable: false),
                     Mid = table.Column<decimal>(type: "numeric", nullable: false),
                     Code = table.Column<string>(type: "text", nullable: true),
-                    Currency = table.Column<string>(type: "text", nullable: true)
+                    Currency = table.Column<string>(type: "text", nullable: true),
+                    CurrencyNbpId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {

@@ -32,10 +32,12 @@ public class NbpCurrencyHttpRepository : INbpCurrencyHttpRepository
         DateOnly parsedStartDate = startDate ?? DateOnly.FromDateTime(DateTime.Today);
         DateOnly parsedEndDate = endDate ?? DateOnly.FromDateTime(DateTime.Today);
 
-        var dataFromDb = await _currencyNbpRepository.GetByCodeAndDateRangeAsync(code,
+        var dataFromDb = await _currencyNbpRepository.GetIfExsitsByCodeAndDateRangeAsync(code,
             parsedStartDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), parsedEndDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
+
         if (dataFromDb != null)
         {
+            // Removing duplicates if exsists
             dataFromDb.Rates = dataFromDb.Rates.DistinctBy(r => r.EffectiveDate);
             return dataFromDb;
         }

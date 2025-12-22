@@ -17,7 +17,6 @@ public static class MigrationExtensions
 
             try
             {
-                await context.Database.EnsureCreatedAsync();
                 var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
                 if (pendingMigrations.Any())
                 {
