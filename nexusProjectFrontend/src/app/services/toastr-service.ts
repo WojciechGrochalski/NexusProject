@@ -15,7 +15,7 @@ import { ToastComponent } from '../components/toastr/toast.components';
 @Injectable({
   providedIn: 'root',
 })
-export class ToastService {
+export class ToastrService {
   private injector = inject(EnvironmentInjector);
   private appRef = inject(ApplicationRef);
 

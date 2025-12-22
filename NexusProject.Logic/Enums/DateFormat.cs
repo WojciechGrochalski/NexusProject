@@ -1,6 +1,6 @@
 ﻿namespace NexusProject.Logic.Enums;
 
-public enum DateFormat 
+public enum DateFormat
 {
     YearMonthDay = 0,
     DayMonthYear = 1,

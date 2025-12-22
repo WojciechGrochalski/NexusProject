@@ -1,5 +1,7 @@
-﻿using MediatR;
+﻿using FluentValidation.AspNetCore;
+using MediatR;
 using NexusProject.Api.Extensions;
+using NexusProject.Logic.Extensions;
 using NexusProject.Logic.Interfaces;
 using NexusProject.Logic.Options;
 using NexusProject.Logic.Profiles;
@@ -7,10 +9,15 @@ using NexusProject.Logic.Queries.GetCurrencyByCode;
 using NexusProject.Repo.Repositories;
 using NexusProject.Repo.Services;
 using System.Reflection;
-using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+
+
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddFluentValidationClientsideAdapters();
+
+builder.AddFluentValidators();
 
 builder.Services.Configure<ServiceOptions>(
     builder.Configuration.GetSection("Configuration")
@@ -29,22 +36,9 @@ builder.Services.AddScoped<INbpCurrencyRepository, NbpCurrencyRepository>();
 builder.Services.AddScoped<IMyHttpClient, MyHttpClient>();
 builder.Services.AddSingleton<ICalculationService, CalculationService>();
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy(name: MyAllowSpecificOrigins,
-                      policy =>
-                      {
-                          policy.WithOrigins("http://localhost:4200")
-                                .AllowAnyHeader()
-                                .AllowAnyMethod();
-                      });
-});
+builder.AddCQRS(MyAllowSpecificOrigins);
+builder.AddServices();
 
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
-    {
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-    });
 
 var app = builder.Build();
 

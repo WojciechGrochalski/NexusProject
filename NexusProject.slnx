@@ -2,4 +2,5 @@
   <Project Path="NexusProject.Api/NexusProject.Api.csproj" />
   <Project Path="NexusProject.Logic/NexusProject.Logic.csproj" />
   <Project Path="NexusProject.Repo/NexusProject.Repo.csproj" Id="f689dd25-391e-465a-a0ad-f5fede5b5125" />
+  <Project Path="Tests/Tests.csproj" Id="97cb8a81-a01d-4c28-825d-b001d84f4c29" />
 </Solution>

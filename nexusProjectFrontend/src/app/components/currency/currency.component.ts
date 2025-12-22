@@ -9,7 +9,8 @@ import { ApiDto } from '../../dto/api-dto';
 import { CalculatedCurrency } from '../../dto/calculated-currency';
 import { DateFormatEnum, dateFormatTypeMapping } from '../../enums/date-format.enum';
 import { CommonModule } from '@angular/common';
-import { ToastService } from '../../services/toast-service';
+import { ErrorService } from '../../services/error-service';
+import { ToastrService } from '../../services/toastr-service';
 
 const SHARED_IMPORTS = [CommonModule, FormsModule];
 
@@ -34,7 +35,8 @@ export class CurrencyComponent implements OnInit {
   constructor(
     private configurationService: ConfigurationService,
     private currencyService: CurrencyService,
-    private toastService: ToastService
+    private errorService: ErrorService,
+    private toastr: ToastrService
   ) {}
 
   ngOnInit(): void {
@@ -65,11 +67,10 @@ export class CurrencyComponent implements OnInit {
 
     this.calculatedCurrency$ = this.currencyService.calculateCurrency(requestData).pipe(
       tap(() => {
-        this.toastService.show('Kursy walut zostały pomyślnie pobrane.', 'success');
+        this.toastr.show('Kursy walut zostały pomyślnie pobrane.', 'success');
       }),
-      catchError(() => {
-        this.toastService.show('Nie znaleziono kursów walut dla podanej daty.', 'error');
-
+      catchError((e) => {
+        this.errorService.handleError(e.error);
         return of(null);
       })
     );

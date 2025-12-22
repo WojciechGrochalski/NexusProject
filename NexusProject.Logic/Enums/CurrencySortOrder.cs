@@ -1,6 +1,6 @@
 ﻿namespace NexusProject.Logic.Enums;
 
-public enum CurrencySortOrder 
+public enum CurrencySortOrder
 {
     ByCodeAsc = 0,
     ByCodeDesc = 1,

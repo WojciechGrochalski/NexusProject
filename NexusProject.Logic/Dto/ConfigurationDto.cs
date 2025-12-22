@@ -5,7 +5,7 @@ namespace NexusProject.Logic.Dto;
 
 public class ConfigurationDto
 {
-    public List<ApiModel> Apis { get; set; } = [];
+    public IEnumerable<ApiModel> Apis { get; set; } = [];
     public DateFormat DateFormat { get; set; } = DateFormat.YearMonthDay;
     public CurrencySortOrder CurrencySortOrder { get; set; } = CurrencySortOrder.ByCodeAsc;
 }

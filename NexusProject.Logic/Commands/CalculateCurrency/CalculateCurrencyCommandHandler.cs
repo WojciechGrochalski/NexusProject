@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MediatR;
+using NexusProject.Logic.Consts;
 using NexusProject.Logic.Dto;
 using NexusProject.Logic.Interfaces;
 
@@ -20,11 +21,10 @@ public class CalculateCurrencyCommandHandler : IRequestHandler<CalculateCurrency
 
     public async Task<CalculateDataDto> Handle(CalculateCurrencyCommand request, CancellationToken cancellationToken)
     {
-
-        var currencyA = !request.CurrencyACode.Equals("pln", StringComparison.CurrentCultureIgnoreCase)
+        var currencyA = !request.CurrencyACode.Equals(ConstValues.NbpPln, StringComparison.CurrentCultureIgnoreCase)
             ? _mapper.Map<CurrencyDto>(await _currencyRepository.GetCurrencyByCodeAndDateAsync(request.CurrencyACode, request.StartDate, request.EndDate, request.Url))
                 : null;
-        var currencyB = !request.CurrencyBCode.Equals("pln", StringComparison.CurrentCultureIgnoreCase)
+        var currencyB = !request.CurrencyBCode.Equals(ConstValues.NbpPln, StringComparison.CurrentCultureIgnoreCase)
             ? _mapper.Map<CurrencyDto>(await _currencyRepository.GetCurrencyByCodeAndDateAsync(request.CurrencyBCode, request.StartDate, request.EndDate, request.Url))
               : null;
 

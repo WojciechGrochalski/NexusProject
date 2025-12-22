@@ -1,4 +1,5 @@
-﻿using NexusProject.Logic.Dto;
+﻿using NexusProject.Logic.Consts;
+using NexusProject.Logic.Dto;
 using NexusProject.Logic.Interfaces;
 
 namespace NexusProject.Repo.Services;
@@ -9,50 +10,11 @@ public class CalculationService : ICalculationService
     {
         if (sourceCurrency is not null && targetCurrency is not null)
         {
-            CalculateDataDto calculateData = new()
-            {
-                Table = [.. sourceCurrency.Rates
-                 .Join(
-                     targetCurrency.Rates,
-                     r1 => r1.EffectiveDate.Date,
-                     r2 => r2.EffectiveDate.Date,
-                      (rateA, rateB) => new CalculatedTableDto
-                      {
-                         CodeA = sourceCurrency.Code,
-                         CodeB = targetCurrency.Code,
-                         EffectiveDate = rateA.EffectiveDate,
-                         CrossRate = CalculateCrossRate( rateA.Ask, rateB.Ask)
-                      }
-                 )],
-                MaxAskValue = Math.Round(sourceCurrency.Rates.Max(r => r.Ask), 4),
-                MinAskValue = Math.Round(sourceCurrency.Rates.Min(r => r.Ask), 4),
-            };
-
-            return calculateData;
+            return CalculateDataForTwoDifferentCurrencies(sourceCurrency, targetCurrency);
         }
         else
         {
-            CalculateDataDto calculateData = new()
-            {
-                Table = sourceCurrency is null ? [.. targetCurrency!.Rates.Select(rate => new CalculatedTableDto
-                {
-                    CodeA = "PLN",
-                    CodeB = targetCurrency.Code,
-                    EffectiveDate = rate.EffectiveDate,
-                    CrossRate = CalculateCrossRate(1m, rate.Ask)
-                })]
-                : sourceCurrency.Rates.Select(rate => new CalculatedTableDto
-                {
-                    CodeA = sourceCurrency.Code,
-                    CodeB = "PlN",
-                    EffectiveDate = rate.EffectiveDate,
-                    CrossRate = CalculateCrossRate(rate.Ask, 1m)
-                }).ToList(),
-                MaxAskValue = sourceCurrency is null ? Math.Round(1 / targetCurrency!.Rates.Max(r => r.Ask), 4) : Math.Round(sourceCurrency.Rates.Max(r => r.Ask), 4),
-                MinAskValue = sourceCurrency is null ? Math.Round(1 / targetCurrency!.Rates.Min(r => r.Ask), 4) : Math.Round(sourceCurrency.Rates.Min(r => r.Ask), 4),
-            };
-
-            return calculateData;
+            return CalculateDataForPln(sourceCurrency, targetCurrency);
         }
     }
 
@@ -64,5 +26,68 @@ public class CalculationService : ICalculationService
         }
 
         return 0.0m;
+    }
+
+    private CalculateDataDto CalculateDataForTwoDifferentCurrencies(CurrencyDto sourceCurrency, CurrencyDto targetCurrency)
+    {
+        var crossRatesTable = sourceCurrency.Rates
+               .Join(
+                   targetCurrency.Rates,
+                   rateA => rateA.EffectiveDate.Date,
+                   rateB => rateB.EffectiveDate.Date,
+                   (rateA, rateB) => new CalculatedTableDto
+                   {
+                       CodeA = sourceCurrency.Code,
+                       CodeB = targetCurrency.Code,
+                       EffectiveDate = rateA.EffectiveDate,
+                       CrossRate = CalculateCrossRate(rateA.Ask, rateB.Ask)
+                   })
+               .ToList();
+
+        var sourceRates = sourceCurrency.Rates;
+        decimal maxAskValue = Math.Round(sourceRates.Max(r => r.Ask), 4);
+        decimal minAskValue = Math.Round(sourceRates.Min(r => r.Ask), 4);
+
+        return new CalculateDataDto
+        {
+            Table = crossRatesTable,
+            MaxAskValue = maxAskValue,
+            MinAskValue = minAskValue,
+        };
+    }
+
+    private CalculateDataDto CalculateDataForPln(CurrencyDto? sourceCurrency, CurrencyDto? targetCurrency)
+    {
+        const decimal PlnAskValue = 1m;
+        var currencyWithRates = sourceCurrency ?? targetCurrency!;
+        bool isSourcePln = sourceCurrency is null;
+
+        var table = currencyWithRates.Rates.Select(rate => new CalculatedTableDto
+        {
+            CodeA = isSourcePln ? ConstValues.NbpPln : currencyWithRates.Code,
+            CodeB = isSourcePln ? currencyWithRates.Code : ConstValues.NbpPln,
+            EffectiveDate = rate.EffectiveDate,
+            CrossRate = isSourcePln
+                        ? CalculateCrossRate(PlnAskValue, rate.Ask) // PLN -> X
+                        : CalculateCrossRate(rate.Ask, PlnAskValue)  // X -> PLN
+        }).ToList();
+
+        var minRate = currencyWithRates.Rates.Min(r => r.Ask);
+        var maxRate = currencyWithRates.Rates.Max(r => r.Ask);
+
+        decimal maxAskValue = isSourcePln
+            ? Math.Round(PlnAskValue / minRate, 4)
+            : Math.Round(maxRate, 4);
+
+        decimal minAskValue = isSourcePln
+            ? Math.Round(PlnAskValue / maxRate, 4)
+            : Math.Round(minRate, 4);
+
+        return new CalculateDataDto
+        {
+            Table = [.. table],
+            MaxAskValue = maxAskValue,
+            MinAskValue = minAskValue
+        };
     }
 }

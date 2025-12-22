@@ -50,7 +50,7 @@
                 >
                   @for (value of selectedApi.supportedCurrencies; track value.code) {
                   <option [value]="value.code" [disabled]="value.code === currencyBCode">
-                    {{ value.currency }}
+                   {{ value.code }} - {{ value.currency }}
                   </option>
                   } @empty {
                   <option disabled>Brak dostępnych walut</option>
@@ -76,7 +76,7 @@
                 >
                   @for (value of selectedApi.supportedCurrencies; track value.code) {
                   <option [value]="value.code" [disabled]="value.code === currencyACode">
-                    {{ value.currency }}
+                    {{ value.code }} - {{ value.currency }}
                   </option>
                   } @empty {
                   <option disabled>Brak dostępnych walut</option>

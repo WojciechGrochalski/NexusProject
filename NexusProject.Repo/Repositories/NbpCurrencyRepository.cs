@@ -18,9 +18,17 @@ public class NbpCurrencyRepository : INbpCurrencyRepository
         return await _myHttpClient.GetCurrencyDataFromTableCAsync(code, relativeUrl);
     }
 
-    public async Task<CurrencyNbp?> GetCurrencyByCodeAndDateAsync(string code, DateOnly startDate, DateOnly endDate, string url)
+    public async Task<CurrencyNbp?> GetCurrencyByCodeAndDateAsync(string code, DateOnly? startDate, DateOnly? endDate, string url)
     {
+        DateOnly parsedStartDate = startDate ?? DateOnly.FromDateTime(DateTime.Today);
+        DateOnly parsedEndDate = endDate ?? DateOnly.FromDateTime(DateTime.Today);
+
         var relativeUrl = $"{url}/c/{code}/{startDate:yyyy-MM-dd}/{endDate:yyyy-MM-dd}/?format=json";
-        return await _myHttpClient.GetCurrencyDataFromTableCAsync(code, startDate, endDate, relativeUrl);
+
+        if (parsedStartDate == DateOnly.FromDateTime(DateTime.Today) && parsedEndDate == DateOnly.FromDateTime(DateTime.Today))
+        {
+            relativeUrl = $"{url}/c/{code}/today/?format=json";
+        }
+        return await _myHttpClient.GetCurrencyDataFromTableCAsync(code, parsedStartDate, parsedEndDate, relativeUrl);
     }
 }

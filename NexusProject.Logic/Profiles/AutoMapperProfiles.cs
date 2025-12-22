@@ -11,7 +11,7 @@ public class AutoMapperProfiles : Profile
     {
         CreateMap<CurrencyNbp, CurrencyDto>();
         CreateMap<Rate, RateDto>()
-          .ForMember(dest => dest.Mid, opt =>  opt.MapFrom(src => (src.Ask + src.Bid) / 2m));
+          .ForMember(dest => dest.Mid, opt => opt.MapFrom(src => (src.Ask + src.Bid) / 2m));
         CreateMap<ServiceOptions, ConfigurationDto>();
     }
 }
