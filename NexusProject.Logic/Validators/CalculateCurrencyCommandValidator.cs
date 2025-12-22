@@ -9,22 +9,22 @@ public class CalculateCurrencyCommandValidator : AbstractValidator<CalculateCurr
     {
         RuleFor(x => x.Url)
             .NotEmpty()
-            .WithMessage("Url cannot be empty");
+            .WithMessage("URL must not be empty.");
 
         RuleFor(x => x.CurrencyACode)
             .NotEmpty()
-            .WithMessage("Source currency code cannot be empty");
+            .WithMessage("Source currency code is required.");
 
         RuleFor(x => x.CurrencyBCode)
             .NotEmpty()
-            .WithMessage("Target currency code cannot be empty");
+            .WithMessage("Target currency code is required.");
 
-        RuleFor(x => x.StartDate)
-               .LessThanOrEqualTo(DateOnly.FromDateTime(DateTime.Today))
-               .WithMessage("Date cannot be in the future");
+         RuleFor(x => x.StartDate)
+             .LessThanOrEqualTo(DateOnly.FromDateTime(DateTime.Today))
+             .WithMessage("Start date cannot be in the future.");
 
-        RuleFor(x => x.EndDate)
-               .LessThanOrEqualTo(DateOnly.FromDateTime(DateTime.Today))
-               .WithMessage("Date cannot be in the future");
+         RuleFor(x => x.EndDate)
+             .LessThanOrEqualTo(DateOnly.FromDateTime(DateTime.Today))
+             .WithMessage("End date cannot be in the future.");
     }
 }

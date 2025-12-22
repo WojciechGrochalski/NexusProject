@@ -67,7 +67,7 @@ export class CurrencyComponent implements OnInit {
 
     this.calculatedCurrency$ = this.currencyService.calculateCurrency(requestData).pipe(
       tap(() => {
-        this.toastr.show('Kursy walut zostały pomyślnie pobrane.', 'success');
+          this.toastr.show('Currency rates were retrieved successfully.', 'success');
       }),
       catchError((e) => {
         this.errorService.handleError(e.error);

@@ -65,7 +65,7 @@ public static class WebApplicationBuilderExtensions
         recurringJobManager.AddOrUpdate<SeedDb>(
             "currency-daily-update",
             service => service.UpdateDbWithDataFromDay(DateOnly.FromDateTime(DateTime.UtcNow), ConstValues.NbpApiName),
-            Cron.Daily(17, 09)
+            Cron.Daily(09, 00)
         );
     }
 }

@@ -79,7 +79,7 @@ public class SeedDb
         var apiConfig = _options.Apis?.FirstOrDefault(a => a.Name == apiName);
         if (apiConfig == null)
         {
-            _logger.LogError("Nie odnaleziono konfiguracji dla API: {ApiName}", apiName);
+            _logger.LogError("Configuration for API '{ApiName}' was not found.", apiName);
             return;
         }
 
@@ -91,7 +91,7 @@ public class SeedDb
 
         if (firstCurrencyData == null || !firstCurrencyData.Rates.Any())
         {
-            _logger.LogWarning("Brak danych stawek do zapisu dla dnia {Date} z API {ApiName}.", date, apiName);
+            _logger.LogWarning("No rate data to save for {Date} from API '{ApiName}'.", date, apiName);
             return;
         }
 
@@ -103,7 +103,7 @@ public class SeedDb
             {
                 await AddRateSafelyAsync(rate);
             }
-            _logger.LogInformation("Pomyślnie zapisano {Count} stawek dla dnia {EffectiveDate}.", ratesToInsert.Count, firstCurrencyData.EffectiveDate);
+            _logger.LogInformation("Successfully saved {Count} rates for {EffectiveDate}.", ratesToInsert.Count, firstCurrencyData.EffectiveDate);
         }
     }
 
@@ -118,7 +118,7 @@ public class SeedDb
         {
             if (string.IsNullOrEmpty(nbpRate.Code) || !currencyIdLookup.TryGetValue(nbpRate.Code, out var currencyNbpId))
             {
-                _logger.LogWarning("Pomijanie stawki: Waluta o kodzie '{Code}' nie została znaleziona w bazie CurrencyNbp.", nbpRate.Code);
+                _logger.LogWarning("Skipping rate: currency with code '{Code}' was not found in the CurrencyNbp table.", nbpRate.Code);
                 continue;
             }
 
@@ -144,7 +144,7 @@ public class SeedDb
 
         if (currencies == null || currencies.Count == 0)
         {
-            _logger.LogWarning("Brak walut do inicjalizacji w konfiguracji dla API: {ApiName}.", apiName);
+            _logger.LogWarning("No currencies to initialize for API '{ApiName}'.", apiName);
             return;
         }
 
@@ -166,7 +166,7 @@ public class SeedDb
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Błąd podczas inicjalizacji waluty {Code}.", currency.Code);
+                _logger.LogError(ex, "Error initializing currency '{Code}'.", currency.Code);
             }
         }
     }
