@@ -2,6 +2,8 @@ FROM node:20-slim AS builder
 
 WORKDIR /app
 
+ENV LANG="C.UTF-8" \
+    LC_ALL="C.UTF-8"
 
 COPY nexusProjectFrontend/package.json nexusProjectFrontend/package-lock.json ./
 

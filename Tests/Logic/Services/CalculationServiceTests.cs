@@ -1,6 +1,4 @@
 ﻿using FluentAssertions;
-using FluentAssertions.Common;
-using Moq;
 using NexusProject.Logic.Consts;
 using NexusProject.Logic.Dto;
 using NexusProject.Repo.Services;

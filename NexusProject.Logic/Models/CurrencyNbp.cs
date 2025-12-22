@@ -2,5 +2,5 @@
 
 public class CurrencyNbp : CurrencyModel
 {
-    public IEnumerable<Rate> Rates { get; set; } = [];
+    public IEnumerable<Rate> Rates { get; set; } = new List<Rate>();
 }

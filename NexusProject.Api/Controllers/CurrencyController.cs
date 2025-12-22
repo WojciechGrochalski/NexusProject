@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using NexusProject.Logic.Commands.CalculateCurrency;
-using NexusProject.Logic.Queries.GetCurrencyByCode;
 
 namespace NexusProject.Controllers;
 
@@ -14,13 +13,6 @@ public class CurrencyController : ControllerBase
     public CurrencyController(IMediator mediator)
     {
         _mediator = mediator;
-    }
-
-    [HttpGet("{currencyCode}")]
-    public async Task<IActionResult> GetCurrencyByCodeAndTable([FromQuery] GetCurrencyByCodeQuery query)
-    {
-        var result = await _mediator.Send(query);
-        return Ok(result);
     }
 
     [HttpPost]
