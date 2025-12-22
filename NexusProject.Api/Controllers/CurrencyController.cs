@@ -19,6 +19,11 @@ public class CurrencyController : ControllerBase
     public async Task<IActionResult> CalculateCurrencyTable(CalculateCurrencyCommand query)
     {
         var result = await _mediator.Send(query);
+
+        if (result == null)
+        {
+            return NoContent(); 
+        }
         return Ok(result);
     }
 }

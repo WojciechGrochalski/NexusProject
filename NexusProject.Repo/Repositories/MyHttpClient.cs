@@ -70,6 +70,11 @@ public class MyHttpClient : IMyHttpClient
                 Console.WriteLine($"Error calling API: {e.Message}");
                 throw new GlobalException($"Error calling API: {e.Message}");
             }
+            catch (Exception e)
+            {
+                _logger.LogError($"Error calling API: {e.Message}");
+                throw new NotFoundException($"Error calling API: {e.Message}");
+            }
         }
     }
 }
