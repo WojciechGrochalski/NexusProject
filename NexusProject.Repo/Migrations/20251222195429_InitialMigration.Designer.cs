@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace NexusProject.Repo.Migrations
 {
     [DbContext(typeof(NexusDbContext))]
-    [Migration("20251222192016_InitialMigration")]
+    [Migration("20251222195429_InitialMigration")]
     partial class InitialMigration
     {
         /// <inheritdoc />

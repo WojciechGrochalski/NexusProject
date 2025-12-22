@@ -32,46 +32,46 @@ public class SeedDb
     public async Task UpdateDbWithDataRange(DateOnly startDate, DateOnly endDate, string apiName)
     {
         var currenciesFromDb = await _currencyNbpRepository.GetByAllAsync();
+
+        if (!currenciesFromDb.Any())
+        {
+            await InitializeCurrenciesAsync(apiName);
+            currenciesFromDb = await _currencyNbpRepository.GetByAllAsync();
+        }
+
         var ratesFromDb = await _ratesRepository.GetFiltredAllAsync(r =>
         r.EffectiveDate.Date >= startDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) &&
         r.EffectiveDate.Date <= endDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
 
-        if (currenciesFromDb.Any())
+        if (!ratesFromDb.Any())
         {
-            if (!ratesFromDb.Any())
+            DateOnly currentDay = startDate;
+            while (currentDay <= endDate)
             {
-                DateOnly currentDay = startDate;
-                while (currentDay <= endDate)
+                DayOfWeek dayOfWeek = currentDay.DayOfWeek;
+
+                if (dayOfWeek != DayOfWeek.Saturday && dayOfWeek != DayOfWeek.Sunday)
                 {
-                    DayOfWeek dayOfWeek = currentDay.DayOfWeek;
-
-                    if (dayOfWeek != DayOfWeek.Saturday && dayOfWeek != DayOfWeek.Sunday)
-                    {
-                        await ProcessDailyRatesAsync(currentDay, apiName, currenciesFromDb);
-                    }
-
-                    currentDay = currentDay.AddDays(1);
+                    await ProcessDailyRatesAsync(currentDay, apiName, currenciesFromDb);
                 }
+
+                currentDay = currentDay.AddDays(1);
             }
         }
-        else
-        {
-            await InitializeCurrenciesAsync(apiName);
-        }
+
     }
 
     public async Task UpdateDbWithDataFromDay(DateOnly date, string apiName)
     {
         var currenciesFromDb = await _currencyNbpRepository.GetByAllAsync();
 
-        if (currenciesFromDb.Any())
-        {
-            await ProcessDailyRatesAsync(date, apiName, currenciesFromDb);
-        }
-        else
+        if (!currenciesFromDb.Any())
         {
             await InitializeCurrenciesAsync(apiName);
+            currenciesFromDb = await _currencyNbpRepository.GetByAllAsync();
         }
+        await ProcessDailyRatesAsync(date, apiName, currenciesFromDb);
+
     }
 
     private async Task ProcessDailyRatesAsync(DateOnly date, string apiName, IEnumerable<CurrencyNbp> currenciesFromDb)

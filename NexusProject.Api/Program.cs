@@ -5,6 +5,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using NexusProject.Api.Extensions;
 using NexusProject.Logic.Exceptions;
+using NexusProject.Logic.Extension;
 using NexusProject.Logic.Extensions;
 using NexusProject.Logic.Interfaces;
 using NexusProject.Logic.Options;
@@ -68,17 +69,15 @@ builder.AddSerilog();
 
 
 var app = builder.Build();
+app.UseErrorHandling();
+
+await app.ApplyMigrations<NexusDbContext>();
 
 app.UseRecurringJobs();
 
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<NexusDbContext>();
-    db.Database.Migrate();
-}
 
 app.UseSerilogRequestLogging();
-app.UseErrorHandling();
+
 
 // Configure the HTTP request pipeline.
 app.UseCors(MyAllowSpecificOrigins);
